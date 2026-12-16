@@ -42,6 +42,31 @@ jobs:
           owner: stacklok
           repositories: homebrew-tap
 
+      # Gates the notarize.macos pipe in .goreleaser.yaml, and warns when the
+      # signing or notarization secrets are absent so unsigned or unnotarized
+      # releases are visible in the log.
+      - name: Determine macOS signing configuration
+        id: macos-signing
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$APPLE_CERTIFICATE" ]]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+            echo "Apple signing certificate present: darwin binaries will be Developer ID signed"
+            if [[ -n "$APPLE_API_KEY" && -n "$APPLE_KEY_ID" && -n "$APPLE_ISSUER_ID" ]]; then
+              echo "App Store Connect API key present: darwin binaries will be notarized"
+            else
+              echo "::warning title=macOS binaries not notarized::APPLE_API_KEY, APPLE_KEY_ID and APPLE_ISSUER_ID are not all configured, so the darwin binaries are signed but not notarized."
+            fi
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning title=macOS binaries unsigned::APPLE_CERTIFICATE is not configured, so the darwin binaries ship ad-hoc signed with no Team ID."
+          fi
+
       - uses: goreleaser/goreleaser-action@5daf1e915a5f0af01ddbcd89a43b8061ff4f1a89 # v7.2.2
         with:
           version: "v2.16.0"
@@ -49,3 +74,11 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           HOMEBREW_TAP_GITHUB_TOKEN: ${{ steps.homebrew-tap-token.outputs.token }}
+          # macOS signing and notarization, consumed by the notarize.macos pipe
+          # in .goreleaser.yaml. quill reads the .p12 directly, so no keychain.
+          MACOS_SIGN_ENABLED: ${{ steps.macos-signing.outputs.enabled }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY: ${{ secrets.APPLE_API_KEY }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_ISSUER_ID: ${{ secrets.APPLE_ISSUER_ID }}

@@ -17,6 +17,33 @@ builds:
     ldflags:
       - -s -w -X main.version={{ .Version }}
 
+# Developer ID signing and notarization for the darwin binaries, through
+# GoReleaser's embedded quill, so no macOS runner is needed. Both are opt-in on
+# repository secrets the release workflow passes through:
+#   - MACOS_SIGN_ENABLED (derived from APPLE_CERTIFICATE being set) turns the
+#     pipe on. envOrDefault keeps local snapshots, which never set it, unsigned.
+#   - GoReleaser signs and then skips notarizing when any of the three
+#     `notarize` values is empty, so the certificate alone gives sign-only.
+# With the API key, the release waits for Apple's verdict so a rejected binary
+# fails the release; one that times out is logged and Apple finishes on its
+# side. A bare Mach-O cannot have a ticket stapled, so Gatekeeper fetches it
+# online on first launch.
+notarize:
+  macos:
+    - enabled: '{{ envOrDefault "MACOS_SIGN_ENABLED" "false" }}'
+      ids:
+        - modelith
+      sign:
+        certificate: "{{ .Env.APPLE_CERTIFICATE }}"
+        password: "{{ .Env.APPLE_CERTIFICATE_PASSWORD }}"
+      notarize:
+        issuer_id: "{{ .Env.APPLE_ISSUER_ID }}"
+        key_id: "{{ .Env.APPLE_KEY_ID }}"
+        # Base64 of the App Store Connect .p8 key.
+        key: "{{ .Env.APPLE_API_KEY }}"
+        wait: true
+        timeout: 15m
+
 archives:
   - id: modelith
     formats: [tar.gz]
