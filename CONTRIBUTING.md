@@ -18,6 +18,46 @@ participating, you're expected to uphold it. Report unacceptable behavior to
 Please don't report security vulnerabilities using GitHub issues. Instead,
 follow the process in [`SECURITY.md`](./SECURITY.md).
 
+## Developer Certificate of Origin (DCO)
+
+All commits must include a `Signed-off-by` trailer certifying that you agree to
+the [Developer Certificate of Origin (DCO) 1.1](https://developercertificate.org/)
+and have the right to submit the code under this project's open source license.
+
+### Signing off commits
+
+Add the `-s` (or `--signoff`) flag when committing:
+
+```sh
+git commit -s -m "feat: add example"
+```
+
+Git appends a trailer using your configured `user.name` and `user.email`:
+
+```text
+Signed-off-by: Jane Doe <jane@example.org>
+```
+
+GitHub private `users.noreply.github.com` addresses are accepted as long as the
+name and email in `Signed-off-by` match the commit author or committer. Commits
+made through the GitHub web UI are signed off automatically.
+
+### Fixing commits that failed the DCO check
+
+If you forgot `-s` on your most recent commit:
+
+```sh
+git commit --amend --no-edit --signoff
+git push --force-with-lease
+```
+
+If multiple commits on your branch are missing a sign-off:
+
+```sh
+git rebase --signoff origin/main
+git push --force-with-lease
+```
+
 ## How to contribute
 
 Use [GitHub Issues](https://github.com/stacklok/modelith/issues) for bugs and
@@ -27,7 +67,7 @@ request directly.
 ## Pull request process
 
 - All commits must include a `Signed-off-by` trailer certifying the
-  [Developer Certificate of Origin](./dco.md). Use `git commit -s`.
+  [Developer Certificate of Origin (DCO)](#developer-certificate-of-origin-dco). Use `git commit -s`.
 - Fork the repo, branch, and make your changes.
 - Run `task check` before pushing — it runs the same checks as CI
   (vet, staticcheck, tests, model lint, render-check) plus local plugin
