@@ -149,9 +149,9 @@ the published site to keep the root clean:
 
 - **Every commit must be signed off (DCO).** Commit with `git commit -s` so a
   `Signed-off-by:` trailer is added, certifying you have the right to submit
-  the change under the project's license. `.github/workflows/dco.yml` enforces
-  this on every commit in a PR and fails the check if any commit lacks the
-  trailer. Details: [`dco.md`](./dco.md).
+  the change under the project's license. The org-level `cncf/dco2` GitHub App
+  enforces this on every commit in a PR. Details:
+  [`CONTRIBUTING.md`](./CONTRIBUTING.md#developer-certificate-of-origin-dco).
 - **Coding and process rules are path-triggered.**
   [`.claude/rules/`](./.claude/rules/) holds `go-style.md`, `testing.md`,
   `adr.md`, and `agent-workflow.md`; each declares the paths it governs and
